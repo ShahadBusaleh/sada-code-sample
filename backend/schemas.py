@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 
 
 # ---------------------------------------------------------------------------
-# Task 1 — Behavior Analysis Agent
+# Behavior Analysis Agent
 # ---------------------------------------------------------------------------
 
 
@@ -74,7 +74,7 @@ class Pattern(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Task 2 — Content & Publishing Optimizer Agent
+# Content & Publishing Optimizer Agent
 # ---------------------------------------------------------------------------
 
 
@@ -90,7 +90,7 @@ class DraftContent(BaseModel):
     # Optional writing tone (e.g. "تفاعلي" / "رسمي" / "إخباري") passed to the
     # LLM variant-generation prompt; ignored when `variants` is supplied.
     tone: str | None = Field(default=None, max_length=40)
-    # team.md Task 1 "on real data": optional account entity_keys (see
+    # Optional account entity_keys (see
     # backend/channel_registry.py, GET /api/channels) to recommend a specific
     # account from, additive only - when omitted, behavior is unchanged.
     channel_options: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=30)
@@ -120,12 +120,12 @@ class OptimizationResult(BaseModel):
     ranked_alternatives: list[RankedAlternative]
     evidence: list[OptimizerEvidence]
     low_confidence: bool = False
-    # Set only when the draft supplied channel_options (team.md Task 1 "on real data").
+    # Set only when the draft supplied channel_options.
     recommended_channel: str | None = None
 
 
 # ---------------------------------------------------------------------------
-# Task 3 — Alerts & Diagnosis Agent, diagnosis step (RAG-grounded)
+# Alerts & Diagnosis Agent, diagnosis step (RAG-grounded)
 # ---------------------------------------------------------------------------
 
 
@@ -147,7 +147,7 @@ class DiagnosisResult(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Task 4 — Live Clip Detection Agent
+# Live Clip Detection Agent
 # ---------------------------------------------------------------------------
 
 
@@ -180,7 +180,7 @@ class BroadcastSnapshot(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Task 5 — Data Collector Agent (collected YouTube data, see backend/db.py)
+# Data Collector Agent (collected YouTube data, see backend/db.py)
 # ---------------------------------------------------------------------------
 
 
@@ -266,7 +266,7 @@ class CollectorStatus(BaseModel):
     runs: list[CollectorRunOut]
 
 
-# --- Task 2 (team.md): Trends & Viral Prediction ---
+# --- Trends & Viral Prediction ---
 
 
 class TrendingItem(BaseModel):
@@ -296,7 +296,7 @@ class ModelAccuracy(BaseModel):
     computed_at: datetime
 
 
-# --- Task 3 (team.md): Live dashboard & analytics ---
+# --- Live dashboard & analytics ---
 
 
 class AnalyticsTotals(BaseModel):
@@ -386,7 +386,7 @@ class AnalyticsSummary(BaseModel):
 
 
 
-# --- Task 4 (team.md): Spikes, drops & root-cause diagnosis ---
+# --- Spikes, drops & root-cause diagnosis ---
 
 
 class Alert(BaseModel):

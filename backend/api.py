@@ -1,7 +1,7 @@
 """FastAPI layer exposing the four agents from AGENT_SPEC.md over HTTP.
 
 Production concerns handled here: optional token auth on every /api route
-(see backend/auth.py), per-client rate limiting on the Gemini-backed routes
+(see backend/auth.py), per-client rate limiting on the LLM-backed routes
 (see backend/rate_limit.py), env-driven CORS, a public /health probe, and
 building the pattern store on startup so a fresh deploy serves patterns
 immediately. When enabled, the Data Collector agent also runs on an
@@ -31,7 +31,7 @@ from backend.agents import (
     llm_client,
     trend_prediction_agent,
 )
-from backend.rate_limit import limit_heavy, limit_llm, limit_login
+from backend.rate_limit import limit_account_add, limit_heavy, limit_llm
 from backend.schemas import (
     AccountList,
     AddAccountRequest,
@@ -239,7 +239,7 @@ def get_broadcast_signal():
     return live_clip_detection_agent.load_broadcast()
 
 
-# --- Task 5: Data Collector (collected YouTube + Instagram data) ---
+# --- Data Collector (collected YouTube + Instagram data) ---
 
 
 @api.get("/channels", response_model=list[ChannelOut])
@@ -301,7 +301,7 @@ def get_accounts():
     return accounts.list_accounts()
 
 
-@api.post("/accounts", response_model=TrackedAccount, status_code=201, dependencies=[Depends(limit_login)])
+@api.post("/accounts", response_model=TrackedAccount, status_code=201, dependencies=[Depends(limit_account_add)])
 def add_account(req: AddAccountRequest, background_tasks: BackgroundTasks):
     """Add an account by username: looked up once on its platform, then collected from the next run on.
     Its first collection starts right away, or as soon as a run in progress finishes."""
@@ -321,7 +321,7 @@ def delete_account(account_id: int):
     return {"deleted": True}
 
 
-# --- Task 2: Trends & Viral Prediction (YouTube only - needs view counts) ---
+# --- Trends & Viral Prediction (YouTube only - needs view counts) ---
 
 
 @api.get("/trending", response_model=list[TrendingItem])
@@ -337,7 +337,7 @@ def get_model_accuracy():
     return trend_prediction_agent.model_accuracy()
 
 
-# --- Task 3: Live dashboard & analytics ---
+# --- Live dashboard & analytics ---
 
 
 @api.get("/analytics/summary", response_model=AnalyticsSummary)
@@ -360,7 +360,7 @@ def get_playbook(days: int = Query(default=60, ge=7, le=365)):
     return playbook.playbook(days)
 
 
-# --- Task 4: Spikes, drops & root-cause diagnosis ---
+# --- Spikes, drops & root-cause diagnosis ---
 
 
 @api.get("/alerts", response_model=list[Alert])

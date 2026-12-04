@@ -1,4 +1,4 @@
-"""Task 2 - Trend & Viral Prediction Agent (the tracked YouTube channels).
+"""Trend & Viral Prediction Agent (the tracked YouTube channels).
 
 - Goal: Say what is trending across all the broadcaster's accounts right now, how likely each video is to
   go viral, how many views it will have at day 7 - and measure how accurate

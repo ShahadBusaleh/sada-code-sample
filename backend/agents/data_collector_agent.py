@@ -1,4 +1,4 @@
-"""Task 5 - Data Collector Agent (the tracked YouTube channels + Instagram accounts).
+"""Data Collector Agent (the tracked YouTube channels + Instagram accounts).
 
 - Goal: Keep a fresh, real per-video dataset for every the tracked YouTube
   channel (backend/channel_registry.py), including a time series of stats so the
@@ -8,7 +8,7 @@
   POST /api/collector/run endpoint, or the CLI (python -m backend.agents.data_collector_agent).
 - Tools: YouTube Data API v3 (youtube_client.py); X API v2 (x_client.py / x_collector.py); Instagram through
   Scrape Creators (scrapecreators_client.py) or Graph API Business Discovery (instagram_client.py), chosen by
-  INSTAGRAM_PROVIDER, both stored by instagram_collector.py; Gemini for topic refinement.
+  INSTAGRAM_PROVIDER, both stored by instagram_collector.py; the LLM (llm_client) for topic refinement.
 - Data/context: The database (backend/db.py) - channels, videos, video_snapshots, collector_runs.
 - Reasoning task: Decide what is worth spending quota on. New uploads first,
   then stats refreshes prioritised by video age (young videos change fast,
@@ -23,7 +23,7 @@
   `captured_at`; missing metrics (hidden likes, disabled comments) stay NULL.
 - Failure/fallback: Transient API errors are retried; on quota exhaustion the
   run stops cleanly with status "partial" and the next run resumes where it
-  left off. Without a Gemini key, topics stay rule-based.
+  left off. Without an LLM key, topics stay rule-based.
 """
 
 from __future__ import annotations
@@ -577,7 +577,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Collect YouTube + Instagram data into the database.")
     parser.add_argument("--budget", type=int, help="YouTube quota units this run may spend")
     parser.add_argument("--lookback", type=int, help="days of uploads to track")
-    parser.add_argument("--llm-limit", type=int, help="videos to topic-classify with Gemini")
+    parser.add_argument("--llm-limit", type=int, help="videos to topic-classify with the LLM")
     parser.add_argument("--platform", choices=["all", "youtube", "instagram", "x"], default="all", help="which source(s) to collect")
     parser.add_argument("--tenant", action="append", help="only this tenant's accounts (repeatable), e.g. dev-test-shop")
     args = parser.parse_args()

@@ -77,7 +77,7 @@ def test_optimize_without_channel_options_leaves_channel_fields_none(patterns):
 
 
 def test_optimize_recommends_a_channel_from_channel_options():
-    # team.md Task 1 "on real data": a channel_topic_real pattern for one
+    # A channel_topic_real pattern for one
     # specific channel should steer the recommendation to that channel.
     real_patterns = [
         {

@@ -4,13 +4,13 @@ from fastapi.testclient import TestClient
 from backend import auth, config
 from backend.agents import llm_client
 from backend.api import app
-from backend.rate_limit import llm_limiter, login_limiter
+from backend.rate_limit import account_limiter, llm_limiter
 
 @pytest.fixture()
 def client(monkeypatch):
     monkeypatch.setattr(config, "AUTH_ENABLED", True)
     llm_limiter.reset()
-    login_limiter.reset()
+    account_limiter.reset()
     with TestClient(app) as c:
         yield c
 

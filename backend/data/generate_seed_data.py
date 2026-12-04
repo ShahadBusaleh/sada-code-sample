@@ -5,7 +5,7 @@ regenerate data/engagement_records.json and data/broadcast_mock.json. The
 generator is seeded so output is reproducible.
 
 The engagement records are synthetic but built with intentional, known
-correlations baked in (not pure noise) so Task 1's pattern detection has
+correlations baked in (not pure noise) so the Behavior Analysis agent's pattern detection has
 real signal to recover:
   - video content_type outperforms image/text by a clear margin
   - weekday afternoon (14:00-17:00) publish hours underperform

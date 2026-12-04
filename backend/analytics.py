@@ -1,4 +1,4 @@
-"""Task 3 - dashboard analytics over the collected data.
+"""Dashboard analytics over the collected data.
 
 Everything is derived from `repository.analysis_records()`, so slices are compared on
 `performance_index` (the post's main metric / its own account's typical value) and never on raw

@@ -18,7 +18,7 @@ interface TrendingPanelProps {
   limit?: number;
 }
 
-// What's trending across all the broadcaster's accounts's YouTube channels right now (Task 2). Fetches its own data.
+// What's trending across all the broadcaster's YouTube channels right now. Fetches its own data.
 export default function TrendingPanel({ hours = 24, limit = 10 }: TrendingPanelProps) {
   const [items, setItems] = useState<TrendingItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);

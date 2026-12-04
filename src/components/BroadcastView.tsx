@@ -102,7 +102,7 @@ function DiagnosisBlock({ result }: { result: DiagnosisResult }) {
   );
 }
 
-// "التنبيهات والتشخيص": detected spikes/drops on the left, click one to diagnose it (Task 4).
+// "التنبيهات والتشخيص": detected spikes/drops on the left, click one to diagnose it.
 export default function BroadcastView({ onNotify }: AlertsViewProps) {
   const [messages, setMessages] = useState<Message[]>(loadMessages);
   const [selectedId, setSelectedId] = useState<string | null>(null);

@@ -9,7 +9,7 @@ export interface NotificationItem {
   type: 'viral' | 'optimize' | 'report';
 }
 
-// --- Task 2: Trends & Viral Prediction (mirrors backend/schemas.py) ---
+// --- Trends & Viral Prediction (mirrors backend/schemas.py) ---
 
 export interface VideoOut {
   video_id: string;
@@ -53,7 +53,7 @@ export interface ModelAccuracy {
   computed_at: string;
 }
 
-// --- Task 3: Live dashboard & analytics (mirrors backend/schemas.py) ---
+// --- Live dashboard & analytics (mirrors backend/schemas.py) ---
 
 export type Platform = 'youtube' | 'instagram' | 'x';
 
@@ -102,7 +102,7 @@ export interface CollectorStatus {
   runs: CollectorRun[];
 }
 
-// --- Task 4: Spikes, drops & diagnosis ---
+// --- Spikes, drops & diagnosis ---
 
 export interface Alert {
   alert_id: string;

@@ -3,7 +3,7 @@
 The optimizer used to start from a fixed template whatever the topic or account. This
 picks the broadcaster's best-performing recent posts on the same topic (on the chosen accounts when
 they have any, else on any account), ranked by performance_index (vs the account's
-usual, so big accounts don't win by size), and asks Gemini for a short new post idea in
+usual, so big accounts don't win by size), and asks the LLM for a short new post idea in
 that vein. The model is told not to copy them or invent facts; the posts it was given are
 returned so the user sees what the suggestion is based on. Without an LLM, the strongest
 recent post's title is used as the starting point.

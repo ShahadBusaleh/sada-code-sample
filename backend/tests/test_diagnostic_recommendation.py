@@ -1,7 +1,7 @@
 from backend.agents import alerts_diagnosis_agent as diag
 
 
-# --- Task 4: diagnosis of real collected posts ---
+# --- Diagnosis of real collected posts ---
 
 from datetime import timedelta
 

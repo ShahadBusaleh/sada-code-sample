@@ -1,6 +1,6 @@
-"""Task 2 - Content & Publishing Optimizer Agent.
+"""Content & Publishing Optimizer Agent.
 
-Evaluates a draft piece of content against Task 1's pattern store and
+Evaluates a draft piece of content against the Behavior Analysis agent's pattern store and
 recommends the best variant, platform and publish time. See AGENT_SPEC.md for
 the full spec.
 """
@@ -35,7 +35,7 @@ TIME_WINDOWS = {
 
 
 def _real_time_windows(patterns: list[dict[str, Any]]) -> dict[str, str]:
-    """team.md Task 1 'on real data': time windows come from the real best
+    """Time windows come from the real best
 
     hours, not the 4 hardcoded buckets - restrict candidates to slots that
     actually have a measured `timing_real` pattern (any platform/source).
@@ -118,7 +118,7 @@ def _matching_patterns(
             matched.append(p)
         elif p["dimension"] == "topic_platform" and p["slice_key"] == f"{topic}|{platform}":
             matched.append(p)
-        # Real-data counterparts (team.md Task 1 "on real data") - same idea,
+        # Real-data counterparts - same idea,
         # scored on performance_index by analyze_real_data() instead of the
         # synthetic seed, so a draft can be backed by both at once.
         elif p["dimension"] == "content_type_real" and p["slice_key"] == content_type:

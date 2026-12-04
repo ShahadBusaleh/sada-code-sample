@@ -35,7 +35,8 @@ AUTH_ENABLED = os.environ.get("SADA_REQUIRE_AUTH", "false").lower() == "true"
 
 # Per-client request budgets (requests / minute).
 LLM_RATE_LIMIT_PER_MINUTE = int(os.environ.get("SADA_LLM_RATE_LIMIT_PER_MINUTE", "20"))
-LOGIN_RATE_LIMIT_PER_MINUTE = int(os.environ.get("SADA_LOGIN_RATE_LIMIT_PER_MINUTE", "5"))
+# Adding a tracked account (POST /api/accounts) looks it up once on its platform, a paid or quota-counted call.
+ACCOUNT_RATE_LIMIT_PER_MINUTE = int(os.environ.get("SADA_ACCOUNT_RATE_LIMIT_PER_MINUTE", "5"))
 # Per tenant, per hour: pattern rebuilds and manual collector runs (each ties up the single instance).
 HEAVY_RATE_LIMIT_PER_HOUR = int(os.environ.get("SADA_HEAVY_RATE_LIMIT_PER_HOUR", "6"))
 # Number of reverse proxies in front of the app that append to X-Forwarded-For
@@ -58,7 +59,7 @@ COLLECTOR_LOOKBACK_DAYS = int(os.environ.get("COLLECTOR_LOOKBACK_DAYS", "180"))
 COLLECTOR_MAX_VIDEOS_PER_CHANNEL = int(os.environ.get("COLLECTOR_MAX_VIDEOS_PER_CHANNEL", "6000"))
 # YouTube API units one run may spend (free daily quota is 10,000).
 COLLECTOR_QUOTA_PER_RUN = int(os.environ.get("COLLECTOR_QUOTA_PER_RUN", "600"))
-# Videos per run whose rule-based topic is refined by Gemini (0 disables).
+# Videos per run whose rule-based topic is refined by the LLM (0 disables).
 COLLECTOR_LLM_CLASSIFY_PER_RUN = int(os.environ.get("COLLECTOR_LLM_CLASSIFY_PER_RUN", "400"))
 
 # --- Data Collector agent (Instagram, Graph API Business Discovery) ----------
@@ -99,7 +100,7 @@ AUDIENCE_YT_COMMENTS_PER_VIDEO = int(os.environ.get("AUDIENCE_YT_COMMENTS_PER_VI
 X_REPLY_BUDGET = int(os.environ.get("X_REPLY_BUDGET", "1000"))  # hard cap across all runs, ~$5
 AUDIENCE_X_POSTS_PER_RUN = int(os.environ.get("AUDIENCE_X_POSTS_PER_RUN", "10"))  # per account
 X_REPLIES_PER_POST = int(os.environ.get("X_REPLIES_PER_POST", "20"))
-# Comments classified by Gemini per collector run (batches of 50; 0 disables).
+# Comments classified by the LLM per collector run (batches of 50; 0 disables).
 AUDIENCE_LLM_CLASSIFY_PER_RUN = int(os.environ.get("AUDIENCE_LLM_CLASSIFY_PER_RUN", "200"))
 
 

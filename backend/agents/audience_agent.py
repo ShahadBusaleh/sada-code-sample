@@ -5,12 +5,12 @@
   posts drive discussion, and follower growth per account.
 - Input: `audience_comments` and `follower_snapshots` (filled by the Data
   Collector's audience step, audience_collector.py), joined to posts/channels.
-- Tools: Gemini (llm_client) classifies comment batches; everything else is
+- Tools: the LLM (llm_client: Groq, Gemini or OpenAI) classifies comment batches; everything else is
   deterministic aggregation.
 - Evidence: every share comes with its sample size; every intent lists real
   example comments with a link to the post they were written on.
 - Privacy: no author data exists in the database; output is aggregate only.
-- Failure/fallback: without a Gemini key, comments stay unclassified and the
+- Failure/fallback: without an LLM key, comments stay unclassified and the
   summary says so (classified < comments). Unclassified is never counted as neutral.
 """
 
@@ -50,7 +50,7 @@ OWNER_NEUTRAL_INTENTS = ("reaction", "spam", "other")
 # Kept apart from criticism so the owner can act on feedback without reading insults: the page
 # hides their text until asked, and they never feed the themes or their recommendations.
 SENSITIVE_INTENTS = ("abuse",)
-BATCH_SIZE = 100  # comments per Gemini request (free keys allow ~20 requests/day)
+BATCH_SIZE = 100  # comments per LLM request (free keys allow ~20 requests/day)
 MIN_FOR_SHARE = 10  # fewer classified comments than this -> shares are null, not a guess
 EXAMPLES_PER_INTENT = 3
 CACHE_TTL_SECONDS = 60
@@ -65,7 +65,7 @@ def clear_cache() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Classification (Gemini)
+# Classification (LLM)
 # ---------------------------------------------------------------------------
 
 
@@ -421,7 +421,7 @@ def accuracy() -> dict[str, Any]:
 # Themes: what the audience asks for / criticizes, turned into recommendations
 # ---------------------------------------------------------------------------
 #
-# Gemini groups request + criticism comments into themes and words one actionable
+# The LLM groups request + criticism comments into themes and words one actionable
 # recommendation per theme. Everything countable is computed here, not by the model:
 # members are validated indices into the comments sent, counts and accounts come from
 # the data, and a theme needs MIN_THEME_EVIDENCE real comments to be shown.

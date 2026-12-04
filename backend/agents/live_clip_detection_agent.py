@@ -1,4 +1,4 @@
-"""Task 4 - Live Clip Detection Agent.
+"""Live Clip Detection Agent.
 
 Flags real-time engagement spikes during a live broadcast that correspond
 to specific broadcast segments, as social-clip opportunities. See AGENT_SPEC.md

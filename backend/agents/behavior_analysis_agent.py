@@ -1,4 +1,4 @@
-"""Task 1 - Behavior Analysis Agent.
+"""Behavior Analysis Agent.
 
 Detects engagement patterns across content type, topic, timing and platform
 from the seeded engagement dataset, and maintains a persistent pattern store

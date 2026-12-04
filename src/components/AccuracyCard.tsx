@@ -20,7 +20,7 @@ function ErrorBar({ label, value, max, tone }: { label: string; value: number; m
   );
 }
 
-// Measured accuracy of the day-7 views prediction (Task 2), for the tenant's own channels.
+// Measured accuracy of the day-7 views prediction, for the tenant's own channels.
 // Renders nothing until the backtest has a result: a new customer has no day-1/day-7 history yet,
 // and the card appears by itself once there is enough. Failures stay silent for the same reason.
 export default function AccuracyCard() {

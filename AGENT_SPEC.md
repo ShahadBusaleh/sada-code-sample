@@ -1,12 +1,12 @@
 > **In this code sample** all data is synthetic (`backend/sample_data.py`), for fictional demo accounts. The real dataset and the subscription/payment code are not included.
+>
+> **Two notes for reading this spec.** (1) "Real" (as in "real patterns" or the `real_youtube` source) means *posts collected from the platforms*, stored in the collector's tables, as opposed to the small hand-built seed file the first MVP used. In this sample those tables hold the synthetic demo data. (2) Figures marked **Results from the full project** were measured on the original project's real data. They are kept to show how the agents performed and cannot be reproduced from this repo.
 
 # Sada — Agent Specification
 
 Each agent lives in its own file under `backend/agents/` (helpers such as `root_cause.py`, the platform clients and `llm_client.py` sit beside them) and returns structured JSON (Pydantic models in `backend/schemas.py`). Field names and JSON shapes here are the contract the backend implements.
 
 Every agent is specified with the same Agentic AI fields: Goal, Input, Trigger, Tools, Data/Context, Reasoning task, Decision, Action/Output, Memory/state, Evidence, Failure/fallback. No agent is a single LLM prompt. Each one visibly chooses between options, uses evidence, and produces a structured decision.
-
-> **Numbering.** Code comments say "Task N" after the build task that created the code: Tasks 1–4 of the original MVP (Behavior, Optimizer, Diagnosis, Live clip), Task 5 (Data Collector), and Tasks 1–4 of the hackathon plan (Patterns & Optimizer, Trends, Dashboard, Alerts & Diagnosis; the plan itself is in git history as `team.md`). The sections below are ordered by agent instead.
 
 ---
 
@@ -15,13 +15,13 @@ Every agent is specified with the same Agentic AI fields: Goal, Input, Trigger, 
 **Files:** `backend/agents/data_collector_agent.py` (orchestration), `youtube_client.py`, `instagram_client.py` + `instagram_collector.py`, `x_client.py` + `x_collector.py`, `audience_collector.py`; Instagram scraper import in `backend/instagram_import.py`; registry in `backend/channel_registry.py`; tables in `backend/db.py`.
 
 - **Goal:** Keep a fresh, real per-post dataset for the tracked accounts, with a stats time series, audience comments and follower counts, so every other agent runs on real data.
-- **Input:** The account registry (`backend/channel_registry.py`: 9 verified YouTube channels, `INSTAGRAM_ACCOUNTS`, `X_ACCOUNTS`) plus what is already stored.
+- **Input:** The account registry (`backend/channel_registry.py`: `YOUTUBE_CHANNELS`, `INSTAGRAM_ACCOUNTS`, `X_ACCOUNTS`; fictional demo accounts in this sample) plus what is already stored.
 - **Trigger:** In-process scheduler every 30 min (production), `POST /api/collector/run`, or the CLI `python -m backend.agents.data_collector_agent [--platform all|youtube|instagram|x] [--budget N]`. Instagram scraper exports are loaded with `python -m backend.instagram_import <file>`.
 - **Available tools:**
   - YouTube Data API v3: `channels.list`, `playlistItems.list`, `videos.list`, `commentThreads.list`, 1 quota unit each.
   - Instagram Graph API Business Discovery: public profile and posts of business accounts, about 200 calls/hour.
   - X API v2 (pay-per-use, ≈$0.005 per post or reply read).
-  - The LLM (Gemini, or OpenAI as fallback, via `llm_client.py`), for topic classification.
+  - The LLM (Groq, Gemini or OpenAI, whichever has a key, via `llm_client.py`), for topic classification.
 - **Data/context:** Tables `channels`, `videos`, `video_snapshots`, `audience_comments`, `follower_snapshots`, `collector_runs` (Postgres in production, SQLite locally).
 - **Reasoning task:** Spend a fixed quota and money budget where it matters most.
 - **Decision:**
@@ -41,7 +41,7 @@ Every agent is specified with the same Agentic AI fields: Goal, Input, Trigger, 
   - Quota exhaustion ends the run as `partial`; the next run resumes.
   - A failing platform (expired token, rate limit, exhausted X budget) fails only its own step, and the run is marked `partial`.
   - Only one run at a time. A platform without credentials is skipped.
-  - No Gemini key → topics stay rule-based.
+  - No LLM key → topics stay rule-based.
 
 **Content type:** `short` (≤60s, or ≤180s tagged #shorts; the API has no Shorts flag), `video`, `live`, `image`, `carousel`, `text` (X).
 **Topics:** `news`, `sports`, `religious`, `national_event`, `economy`, `talk_show`, `documentary`, `entertainment`, `other` (`backend/topics.py`).
@@ -54,7 +54,9 @@ Every agent is specified with the same Agentic AI fields: Goal, Input, Trigger, 
 
 **Analysis input for other agents:** `backend/repository.analysis_records()`. One record per post, with Riyadh-time `publish_hour` / `day_of_week`, `engagement_rate`, and **`performance_index`**: the post's main metric (views on YouTube, impressions on X, likes + comments on Instagram) ÷ its own account + content type's median. Posts too young to compare are excluded. X posts use their age when measured, since they are never re-read.
 
-**Acceptance criteria (met):** the first run backfills 60 days for all 9 YouTube channels (2,901 videos, 131 quota units); the next run is incremental (19 units). Extending the window to 180 days backfilled all 9 channels to 7,777 videos in one run (324 units). Quota exhaustion, concurrent runs, expired tokens, rate limits and the X budget are all tested against simulated APIs.
+**Acceptance criteria:** quota exhaustion, concurrent runs, expired tokens, rate limits and the X budget are all tested against simulated APIs (`backend/tests/`).
+
+**Results from the full project** (real YouTube data, 9 channels; not reproducible here): the first run backfilled 60 days (2,901 videos, 131 quota units) and the next run was incremental (19 units). Widening the window to 180 days backfilled 7,777 videos in one run (324 units).
 
 ---
 
@@ -65,13 +67,13 @@ Every agent is specified with the same Agentic AI fields: Goal, Input, Trigger, 
 - **Goal:** Detect engagement patterns across content types, topics, timing, accounts and platforms, and maintain the shared pattern store the other agents read.
 - **Input:** `repository.analysis_records()`.
 - **Trigger:** Startup, `POST /api/patterns/refresh`, or the CLI.
-- **Available tools:** Aggregation over the records; Welch's t-test.
+- **Available tools:** Aggregation over the records; Welch's t-test; Benjamini-Hochberg false discovery rate (FDR) correction.
 - **Data/context:** Collected posts only (in this sample: the synthetic demo dataset).
 - **Reasoning task:** Find which attributes correlate with a higher or lower `performance_index`, and separate real effects from noise.
-- **Decision:** A slice is surfaced only with `n ≥ MIN_SAMPLES` (10), a lift of at least `MIN_LIFT` (20%) and `t ≥ MIN_T_STAT` (2.5). Dimensions: content type, publish-hour bucket and day of week, topic, `channel|topic`, and a cross-platform comparison.
+- **Decision:** Each slice (and its complement) needs `n ≥ MIN_SAMPLES` (10). Its posts are compared with the rest by Welch's t-test on `log(performance_index)`. Because one refresh tests dozens of slices, the p-values are adjusted with Benjamini-Hochberg, and a slice is surfaced only with `q ≤ FDR_Q` (0.05) and a typical-post lift of at least `MIN_LIFT` (20%, the ratio of medians). (`MIN_T_STAT` = 2.5 applies only to `analyze()`, the original MVP's path over the seed file, which the tests still cover.) Dimensions: content type, publish-hour bucket and day of week, topic, `channel|topic`, and a cross-platform comparison.
 - **Action/output:** `Pattern[]`: `{pattern, supporting_metric, confidence, affected_content_types}` plus `pattern_id`, `dimension`, `slice_key`, `lift_pct` and `source` (`real_youtube`, `real_instagram`, `real_x`, `real_all`). Each pattern also shows itself in up to 5 accounts' own raw numbers (`account_examples`: the account's usual post vs. its typical post in the slice, e.g. 4,200 → 3,100 impressions, from accounts with ≥5 posts in the slice) and says how many of them agree with the overall finding (`accounts_agree` / `accounts_total`).
 - **Memory/state:** `backend/store/pattern_store.json`. Each run **replaces** the store atomically, so a pattern that stops being significant disappears and readers never see a half-written file. `pattern_id` includes the source, so the same slice on two platforms is two patterns.
-- **Evidence:** Each pattern cites its sample size, lift and t statistic.
+- **Evidence:** Each pattern cites its sample size (`sample_size`, `n_rest`), lift, FDR-adjusted `q_value` and Welch t statistic. `confidence` = 1 − q.
 - **Failure/fallback:** Too little data for a slice → no pattern for it. No database → no real patterns, never fabricated ones.
 
 ---
@@ -89,7 +91,7 @@ Every agent is specified with the same Agentic AI fields: Goal, Input, Trigger, 
 - **Action/output:** `{recommended_variant, predicted_engagement, recommended_platform, recommended_time, ranked_alternatives[], evidence[]}`. `predicted_engagement` is a ranking index (100 = baseline), not a forecast.
 - **Memory/state:** Stateless per call.
 - **Evidence:** Every recommendation points to the pattern(s) it relied on.
-- **Failure/fallback:** No relevant pattern → say so, and fall back to the highest-confidence general pattern (preferring one from the recommended platform), flagged as lower confidence. Gemini unavailable → the original text is scored on its own and the evidence says so; with no original text either, the API answers 503/502/504.
+- **Failure/fallback:** No relevant pattern → say so, and fall back to the highest-confidence general pattern (preferring one from the recommended platform), flagged as lower confidence. No LLM available → the original text is scored on its own and the evidence says so; with no original text either, the API answers 503/502/504.
 - **Limits:** at most 8 variants, 6 platforms and 30 accounts per request.
 
 **Draft suggestion** (`POST /api/draft/suggest`): picks the best-performing posts on the topic from the last 7 days (30 when the topic is quiet), on the chosen accounts when they have any, ranked by `performance_index` so big accounts don't win by size. The LLM writes a short new post in that vein, told not to copy them or invent facts. Output `DraftSuggestion` = `{text, source: ai|recent_post|generic, based_on[]}`, so the user sees what it is based on. Without an LLM, the strongest recent post's title is the starting point.
@@ -143,7 +145,7 @@ Every agent is specified with the same Agentic AI fields: Goal, Input, Trigger, 
 - **Evidence:** Each alert carries `observed`, `expected` and the ratio. Every diagnosis factor links to real comparable posts (`evidence_url_or_ref` = the post's `url`).
 - **Failure/fallback:**
   - Detection: fewer than 5 peers, posts younger than 6 h, or a tiny expected value → no alert.
-  - Diagnosis: no comparables → `low_confidence: true`. Never an invented reason. No Gemini key, a model error or a malformed reply (all three endpoints) → evidence-only wording built from the same factors.
+  - Diagnosis: no comparables → `low_confidence: true`. Never an invented reason. No LLM key, a model error or a malformed reply (all three endpoints) → evidence-only wording built from the same factors.
 
 ---
 
@@ -189,5 +191,5 @@ Every agent is specified with the same Agentic AI fields: Goal, Input, Trigger, 
 - Every recommendation or diagnosis traces back to a specific number, sample size or real post.
 - Missing is never zero: hidden likes, Instagram views and unclassified comments stay `null`.
 - Compare platforms only on `performance_index`.
-- Every LLM call goes through `backend/agents/llm_client.py`: Gemini first, then OpenAI as the fallback when `OPENAI_API_KEY` is set, rotating comma-separated keys and fallback models. Each call has a per-request timeout and an overall deadline (`GEMINI_TIMEOUT_SECONDS`, `GEMINI_DEADLINE_SECONDS`), so no API request hangs on the model.
+- Every LLM call goes through `backend/agents/llm_client.py`: Groq first, then Gemini, then OpenAI, each only when its key is set, rotating comma-separated keys and fallback models. Each call has a per-request timeout and an overall deadline (`GEMINI_TIMEOUT_SECONDS`, `GEMINI_DEADLINE_SECONDS`; the names are historical, they apply to every provider), so no API request hangs on the model.
 - Every prompt that writes for the broadcaster or reads its audience uses `backend/saudi_context.py` (Saudi voice, Riyadh and approximate Hijri calendar, Saudi dialect cues).

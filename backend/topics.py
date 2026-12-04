@@ -2,7 +2,7 @@
 
 Every collected video gets a rule-based topic immediately (keywords, then the
 channel's default); the Data Collector agent later refines a capped number per
-run with Gemini (topic_source "rule" -> "llm").
+run with the LLM (topic_source "rule" -> "llm").
 
 Taxonomy v2 (2026-10) split the broad v1 buckets - "أخبار" held a third of all
 posts, "ديني" mixed live prayers with fatwa programs, and "أخرى" hid tourism,
@@ -96,7 +96,7 @@ def migrate_taxonomy(engine: Any = None) -> int:
     """Re-sort every stored post into the current taxonomy, once per TAXONOMY_VERSION.
 
     Posts are re-classified by the rules and marked topic_source="rule", so the Data
-    Collector's Gemini pass refines them again (COLLECTOR_LLM_CLASSIFY_PER_RUN per run)
+    Collector's LLM pass refines them again (COLLECTOR_LLM_CLASSIFY_PER_RUN per run)
     against the new topic list. Returns how many posts changed topic.
     """
     from sqlalchemy import bindparam, insert, select, update

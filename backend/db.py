@@ -149,7 +149,7 @@ audience_comments = Table(
     Column("published_at", DateTime(timezone=True), nullable=False, index=True),
     Column("like_count", BigInteger),
     Column("collected_at", DateTime(timezone=True), nullable=False),
-    # Filled by the audience agent (Gemini). NULL = not classified yet - never treated as neutral.
+    # Filled by the audience agent (LLM). NULL = not classified yet - never treated as neutral.
     # "positive" | "negative" | "neutral"
     Column("sentiment", String(16)),
     # "praise" | "criticism" | "request" | "question" | "abuse" (bullying, insults) |
@@ -171,7 +171,7 @@ diagnoses = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
 )
 
-# Audience themes (audience_agent.themes): one Gemini analysis per exact set of comments,
+# Audience themes (audience_agent.themes): one LLM analysis per exact set of comments,
 # kept so a page load, a restart or a teammate's seed import never repeats it.
 audience_themes = Table(
     "audience_themes",

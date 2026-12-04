@@ -53,18 +53,20 @@ class SlidingWindowLimiter:
 _PRUNE_ABOVE_KEYS = 10_000
 
 llm_limiter = SlidingWindowLimiter(config.LLM_RATE_LIMIT_PER_MINUTE)
-login_limiter = SlidingWindowLimiter(config.LOGIN_RATE_LIMIT_PER_MINUTE)
+account_limiter = SlidingWindowLimiter(config.ACCOUNT_RATE_LIMIT_PER_MINUTE)
 # Expensive routes (a pattern rebuild, a collector run): per tenant, since a tenant can change IP but not account.
 heavy_limiter = SlidingWindowLimiter(config.HEAVY_RATE_LIMIT_PER_HOUR, window_seconds=3600)
 
 
 def limit_llm(request: Request) -> None:
-    """Dependency for Gemini-backed endpoints - keyed per client IP so re-logging in can't reset the budget."""
+    """Dependency for LLM-backed endpoints - keyed per client IP so re-logging in can't reset the budget."""
     llm_limiter.check(client_ip(request))
 
 
-def limit_login(request: Request) -> None:
-    login_limiter.check(client_ip(request))
+def limit_account_add(request: Request) -> None:
+    """Dependency for POST /accounts: each call spends one platform lookup (YouTube quota or a paid X/Instagram read)
+    and queues a collection run. Keyed per client IP, like limit_llm: the no-login demo shares one tenant."""
+    account_limiter.check(client_ip(request))
 
 
 async def limit_heavy() -> None:

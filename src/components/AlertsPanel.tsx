@@ -40,7 +40,7 @@ const inGroup = (a: Alert, g: AccountGroup) => {
 const groupName = (g: AccountGroup) =>
   g === 'sports' ? 'الحسابات الرياضية' : g === 'demo' ? 'حسابات الشبكة' : PLATFORM_LABEL[g as keyof typeof PLATFORM_LABEL];
 
-// Spikes (green) and drops (red) detected on collected posts (Task 4). Fetches its own data.
+// Spikes (green) and drops (red) detected on collected posts. Fetches its own data.
 export default function AlertsPanel({ compact: isCompact = false, days: initialDays = isCompact ? 7 : 30, selectedId, onSelect }: AlertsPanelProps) {
   // The full page lets the reader widen the window (the API looks back at most 60 days).
   const [days, setDays] = useState(initialDays);
