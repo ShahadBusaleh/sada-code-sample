@@ -1,0 +1,36 @@
+# Render Blueprint: the API and the dashboard, both on free plans.
+# The API fills its (SQLite) database with synthetic demo data on startup, so it needs no secrets.
+# After the first deploy, set CORS_ORIGINS on the API to the dashboard's URL and VITE_API_BASE on the
+# dashboard to the API's URL (both https, no trailing slash), then redeploy the dashboard.
+services:
+  - type: web
+    name: sada-sample-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SADA_ENV
+        value: production
+      - key: SADA_TRUSTED_PROXY_HOPS
+        value: "1"
+      - key: SADA_DEMO_DATA
+        value: "true"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GROQ_API_KEY # optional: enables the AI-written variants, diagnoses and themes
+        sync: false
+      - key: GEMINI_API_KEY # optional
+        sync: false
+
+  - type: web
+    name: sada-sample-dashboard
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE
+        sync: false

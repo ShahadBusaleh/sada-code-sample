@@ -1,0 +1,12 @@
+# Runtime dependencies (pinned for reproducible deploys).
+fastapi==0.162.4
+uvicorn[standard]==0.34.0
+pydantic==2.13.5
+google-genai==2.24.0
+openai==3.33.0
+python-dotenv==1.2.4
+numpy==2.2.6
+scipy==1.15.3
+httpx==0.28.1
+SQLAlchemy==2.0.54
+psycopg[binary]==3.2.3
